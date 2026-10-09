@@ -1,0 +1,19 @@
+# 1. Ignore specific files or file extensions anywhere in the project
+*.csv
+*.xlsx
+*.zip
+*.parquet
+
+# 2. Ignore entire folders (and everything inside them)
+data/
+venv/
+.venv/
+.ipynb_checkpoints/
+
+# 3. Ignore specific sensitive files
+.env
+config.py
+
+# 4. Exception rule (!) - Ignore all CSVs, EXCEPT this tiny example metadata CSV
+*.csv
+!data/sample_metadata.csv
