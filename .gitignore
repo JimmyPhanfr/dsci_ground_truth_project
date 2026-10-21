@@ -1,20 +1,21 @@
-# 1. Ignore specific files or file extensions anywhere in the project
+# 1. Ignore specific files or file extensions anywhere in the project,
+# as large data files are not suitable for version control
 *.csv
 *.xlsx
 *.zip
 *.parquet
 
 # 2. Ignore entire folders (and everything inside them)
-data_sources/
-venv/
 .venv/
-.ipynb_checkpoints/
 eda_outputs/
 
-# 3. Ignore specific sensitive files
-.env
-config.py
+# 2. Ignore the contents inside the folder (instead of the folder itself)
+data_sources/*
+eda_outputs/*
 
-# 4. Exception rule (!) - Ignore all CSVs, EXCEPT this tiny example metadata CSV
-*.csv
+# 3. Ignore specific sensitive files
+# .env
+# config.py
+
+# 4. Force track the metadata file
 !data_sources/data_sources_metadata.md
