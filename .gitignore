@@ -7,7 +7,6 @@
 
 # 2. Ignore entire folders (and everything inside them)
 .venv/
-eda_outputs/
 
 # 2. Ignore the contents inside the folder (instead of the folder itself)
 data_sources/*
