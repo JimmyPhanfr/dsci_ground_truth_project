@@ -18,3 +18,4 @@ eda_outputs/*
 
 # 4. Force track the metadata file
 !data_sources/data_sources_metadata.md
+!eda_outputs/.gitkeep
