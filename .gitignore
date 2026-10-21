@@ -5,10 +5,11 @@
 *.parquet
 
 # 2. Ignore entire folders (and everything inside them)
-data/
+data_sources/
 venv/
 .venv/
 .ipynb_checkpoints/
+eda_outputs/
 
 # 3. Ignore specific sensitive files
 .env
@@ -16,4 +17,4 @@ config.py
 
 # 4. Exception rule (!) - Ignore all CSVs, EXCEPT this tiny example metadata CSV
 *.csv
-!data/sample_metadata.csv
+!data_sources/data_sources_metadata.md
