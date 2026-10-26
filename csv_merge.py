@@ -144,8 +144,12 @@ if 'treatmentid' in ml_df.columns:
 for m in numerical_soil_cols:
   ml_df[f'target_{m}_diff'] = ml_df[f'treatment_{m}'] - ml_df[f'control_{m}']
 
+# Round all numerical columns to 3 decimal places
+numerical_cols = ml_df.select_dtypes(include=[np.number]).columns
+ml_df[numerical_cols] = ml_df[numerical_cols].round(3)
+
 print(ml_df.head())
 print(f'Total rows in ML dataset: {len(ml_df)}')
 
 # Save the final merged dataset to CSV for further analysis
-ml_df.to_csv('./ml_dataset.csv', index=False)
+ml_df.to_csv('./ml_dataset.csv', index=False) 
