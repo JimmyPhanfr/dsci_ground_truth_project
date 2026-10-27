@@ -1,0 +1,17 @@
+{
+  "os":  "Windows-11-10.0.26200-SP0",
+  "python":  "CPython 3.13.7",
+  "startedAt":  "2026-10-27T16:48:57.059289Z",
+  "program":  "C:\\Users\\Jimmy\\Desktop\\dsci_ground_truth_project\\train_baseline.py",
+  "codePath":  "train_baseline.py",
+  "codePathLocal":  "train_baseline.py",
+  "git":  {
+    "remote":  "https://github.com/JimmyPhanfr/dsci_ground_truth_project.git",
+    "commit":  "2198c7dcd114da7d68c40df80ffab72aa4e5a9e0"
+  },
+  "email":  "jimmyphanfr@gmail.com",
+  "root":  "C:\\Users\\Jimmy\\Desktop\\dsci_ground_truth_project",
+  "host":  "JimmyNitro",
+  "executable":  "C:\\Users\\Jimmy\\Desktop\\dsci_ground_truth_project\\.venv\\Scripts\\python.exe",
+  "writerId":  "1kthrjfog6xl3957sln2u21dilguejp4"
+}

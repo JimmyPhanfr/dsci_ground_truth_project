@@ -35,14 +35,15 @@ import wandb
 def main():
     # 1. Initialize Weights & Biases Run
     wandb.init(
-        project="soil-organic-carbon-prediction1",
-        name="random-forest-baseline-groupkfold",
+        project="soil-organic-carbon-prediction",
+        name="random-forest-leakage-free-baseline",
         config={
             "model_type": "RandomForestRegressor",
             "n_estimators": 100,
             "random_state": 42,
             "cv_strategy": "GroupKFold",
-            "n_splits": 5
+            "n_splits": 5,
+            "note": "Removed post-treatment leakage (treatment_b_soc)"
         }
     )
     
@@ -56,8 +57,17 @@ def main():
     df = pd.read_csv(data_path)
     print(f"Loaded dataset with shape: {df.shape}")
 
-    # 3. Define Features, Target, and Groups
-    X = df.drop(columns=['sitecode', 'treatmentid_control', 'treatmentid_treatment', 'target_b_soc_diff'])
+    # 3. Define Strictly Leakage-Free Feature Set
+    # We drop sitecode, IDs, target, AND post-treatment measurements like treatment_b_soc
+    drop_cols = [
+        'sitecode', 
+        'treatmentid_control', 
+        'treatmentid_treatment', 
+        'target_b_soc_diff', 
+        'treatment_b_soc'  # <-- LEAKAGE IF INCLUDED
+    ]
+    
+    X = df.drop(columns=drop_cols)
     y = df['target_b_soc_diff']
     groups = df['sitecode']
 
@@ -86,7 +96,7 @@ def main():
 
     maes, rmses, r2s = [], [], []
 
-    print("\n--- Starting GroupKFold Cross-Validation ---")
+    print("\n--- Starting Leakage-Free GroupKFold Cross-Validation ---")
     for fold, (train_idx, val_idx) in enumerate(gkf.split(X, y, groups=groups)):
         X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
         y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
@@ -108,19 +118,18 @@ def main():
 
         print(f"Fold {fold + 1} | MAE: {fold_mae:.4f} | RMSE: {fold_rmse:.4f} | R^2: {fold_r2:.4f}")
 
-        # Log individual fold metrics to W&B
         wandb.log({
             f"fold_{fold + 1}/mae": fold_mae,
             f"fold_{fold + 1}/rmse": fold_rmse,
             f"fold_{fold + 1}/r2": fold_r2
         })
 
-    # 6. Aggregate and Log Cross-Validation Summary Metrics
+    # 6. Aggregate Summary
     mean_mae, std_mae = np.mean(maes), np.std(maes)
     mean_rmse, std_rmse = np.mean(rmses), np.std(rmses)
     mean_r2, std_r2 = np.mean(r2s), np.std(r2s)
 
-    print("\n--- Cross-Validation Summary ---")
+    print("\n--- Cross-Validation Summary (Leakage-Free) ---")
     print(f"Mean MAE:  {mean_mae:.4f} (+/- {std_mae:.4f})")
     print(f"Mean RMSE: {mean_rmse:.4f} (+/- {std_rmse:.4f})")
     print(f"Mean R^2:  {mean_r2:.4f} (+/- {std_r2:.4f})")
@@ -134,10 +143,8 @@ def main():
         "cv/std_r2": std_r2
     })
 
-    # 7. Final Fit on Full Dataset to Extract Feature Importances
+    # 7. Feature Importances
     model.fit(X, y)
-    
-    # Extract feature names after One-Hot Encoding
     cat_encoder = model.named_steps['preprocessor'].named_transformers_['cat']
     cat_feature_names = cat_encoder.get_feature_names_out(categorical_cols).tolist()
     all_feature_names = cat_feature_names + numerical_cols
@@ -149,14 +156,12 @@ def main():
         'importance': importances
     }).sort_values(by='importance', ascending=False)
 
-    # Log top feature importances table to W&B for easy viewing by groupmates
     wandb_table = wandb.Table(dataframe=feat_imp_df.head(20))
     wandb.log({"top_feature_importances": wandb_table})
 
-    print("\nTop 5 Features:")
+    print("\nTop 5 Features in Leakage-Free Model:")
     print(feat_imp_df.head(5))
 
-    # Close the W&B run
     wandb.finish()
     print("\nTraining complete and logged to Weights & Biases!")
 

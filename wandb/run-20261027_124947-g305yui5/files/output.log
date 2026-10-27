@@ -1,0 +1,24 @@
+Loaded dataset with shape: (932, 38)
+C:\Users\Jimmy\Desktop\dsci_ground_truth_project\train_baseline.py:75: Pandas4Warning: For backward compatibility, 'str' dtypes are included by select_dtypes when 'object' dtype is specified. This behavior is deprecated and will be removed in a future version. Explicitly pass 'str' to `include` to select them, or to `exclude` to remove them and silence this warning.
+See https://pandas.pydata.org/docs/user_guide/migration-3-strings.html#string-migration-select-dtypes for details on how to write code that works with pandas 2 and 3.
+  categorical_cols = X.select_dtypes(include=['object', 'category']).columns.tolist()
+
+--- Starting Leakage-Free GroupKFold Cross-Validation ---
+Fold 1 | MAE: 0.2339 | RMSE: 0.3145 | R^2: 0.1485
+Fold 2 | MAE: 0.2560 | RMSE: 0.3133 | R^2: -0.2818
+Fold 3 | MAE: 0.2338 | RMSE: 0.3154 | R^2: 0.3120
+Fold 4 | MAE: 0.2896 | RMSE: 0.4040 | R^2: 0.1491
+Fold 5 | MAE: 0.1824 | RMSE: 0.2323 | R^2: -0.7075
+
+--- Cross-Validation Summary (Leakage-Free) ---
+Mean MAE:  0.2392 (+/- 0.0349)
+Mean RMSE: 0.3159 (+/- 0.0543)
+Mean R^2:  -0.0759 (+/- 0.3722)
+
+Top 5 Features in Leakage-Free Model:
+             feature  importance
+72  treatment_b_silt    0.205185
+66     control_b_soc    0.181081
+74  treatment_bd_2mm    0.074245
+73  treatment_b_clay    0.056301
+71  treatment_b_sand    0.037125
