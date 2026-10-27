@@ -1,0 +1,17 @@
+{
+  "os":  "Windows-11-10.0.26200-SP0",
+  "python":  "CPython 3.13.7",
+  "startedAt":  "2026-10-27T14:51:34.935719Z",
+  "program":  "c:\\Users\\Jimmy\\Desktop\\dsci_ground_truth_project\\initial_ml.py",
+  "codePath":  "initial_ml.py",
+  "codePathLocal":  "initial_ml.py",
+  "git":  {
+    "remote":  "https://github.com/JimmyPhanfr/dsci_ground_truth_project.git",
+    "commit":  "c75dcf11542fcd8893afd687cfba35cb466d8923"
+  },
+  "email":  "jimmyphanfr@gmail.com",
+  "root":  "c:\\Users\\Jimmy\\Desktop\\dsci_ground_truth_project",
+  "host":  "JimmyNitro",
+  "executable":  "C:\\Users\\Jimmy\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "writerId":  "gsuemvt299dtgcyos84t9enot6bfc357"
+}

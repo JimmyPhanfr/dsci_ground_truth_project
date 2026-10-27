@@ -5,13 +5,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy import stats
+
 # Configure visualization defaults for cleaner charts
 sns.set_theme(style="whitegrid")
 plt.rcParams["figure.figsize"] = (10, 6)
 
 # %% Load the main dataset  
 df = pd.read_csv('./ml_ready_datasets/ml_dataset3.csv', low_memory=False)
-
 
 # %% Basic Overview and integrity checks of the dataset
 print('--- DATASET SHAPE ---')
@@ -55,6 +55,11 @@ plt.ylabel('Number of Treatments')
 plt.xticks(rotation=45)
 plt.tight_layout()
 plt.show()
+
+output_filename = 'eda_outputs/number_of_treatments_per_site.png'
+plt.savefig(output_filename, dpi=300, bbox_inches='tight')
+plt.close()
+print(f'Plot successfully saved as {output_filename} in the project folder!')
 
 # %% Target Variable Distribution (net carbon gain)
 # Visualize the distribution of the target variable (e.g., net difference in soil organic carbon)
@@ -435,6 +440,3 @@ else:
   plt.close()
 
   print(f'Count distribution plot successfully saved as {output_filename}!')
-
-
-# %%
