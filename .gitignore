@@ -1,9 +1,9 @@
 # 1. Ignore specific files or file extensions anywhere in the project,
-# as large data files are not suitable for version control
 *.csv
 *.xlsx
 *.zip
 *.parquet
+*.png
 
 # 2. Ignore entire folders (and everything inside them)
 .venv/
