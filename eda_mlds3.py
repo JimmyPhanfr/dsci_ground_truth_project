@@ -440,3 +440,9 @@ else:
   plt.close()
 
   print(f'Count distribution plot successfully saved as {output_filename}!')
+
+# %% Find the mean of the target_b_soc_diff
+target_mean = df["target_b_soc_diff"].mean()
+print(target_mean)
+print(df["target_b_soc_diff"].median())
+# %%

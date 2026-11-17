@@ -1,0 +1,68 @@
+_wandb:
+    value:
+        cli_version: 0.30.0
+        e:
+            xyqumao8rvgp3nicsufsowgvqglwcxxr:
+                codePath: train_baseline.py
+                codePathLocal: train_baseline.py
+                cpu_count: 10
+                cpu_count_logical: 16
+                cudaVersion: "12.3"
+                disk:
+                    /:
+                        total: "510745636864"
+                        used: "401678127104"
+                email: jimmyphanfr@gmail.com
+                executable: C:\Users\Jimmy\Desktop\dsci_ground_truth_project\.venv\Scripts\python.exe
+                git:
+                    commit: 5cff353187356a3cefd2f7b8e89953b36a903673
+                    remote: https://github.com/JimmyPhanfr/dsci_ground_truth_project.git
+                gpu: NVIDIA GeForce RTX 4050 Laptop GPU
+                gpu_count: 1
+                gpu_nvidia:
+                    - architecture: Ada
+                      cudaCores: 2560
+                      memoryTotal: "6439305216"
+                      name: NVIDIA GeForce RTX 4050 Laptop GPU
+                      uuid: GPU-6848cabe-5994-59e3-d26c-0873fc705bac
+                host: JimmyNitro
+                memory:
+                    total: "16869351424"
+                os: Windows-11-10.0.26200-SP0
+                program: C:\Users\Jimmy\Desktop\dsci_ground_truth_project\train_baseline.py
+                python: CPython 3.13.7
+                root: C:\Users\Jimmy\Desktop\dsci_ground_truth_project
+                startedAt: "2026-10-27T17:09:36.635096Z"
+                writerId: xyqumao8rvgp3nicsufsowgvqglwcxxr
+        m: []
+        python_version: 3.13.7
+        t:
+            "1":
+                - 5
+                - 53
+            "2":
+                - 5
+                - 53
+            "3":
+                - 2
+                - 13
+                - 16
+                - 78
+            "4": 3.13.7
+            "5": 0.30.0
+            "8":
+                - 3
+            "12": 0.30.0
+            "13": windows-amd64
+cv_strategy:
+    value: GroupKFold
+model_type:
+    value: RandomForestRegressor
+n_estimators:
+    value: 100
+n_splits:
+    value: 5
+note:
+    value: Removed post-treatment leakage (treatment_b_soc)
+random_state:
+    value: 42

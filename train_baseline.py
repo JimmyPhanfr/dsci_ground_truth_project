@@ -63,8 +63,12 @@ def main():
         'sitecode', 
         'treatmentid_control', 
         'treatmentid_treatment', 
+        'treatment_b_sand',
+        'treatment_b_silt',
+        'treatment_b_clay',
+        'treatment_bd_2mm',
         'target_b_soc_diff', 
-        'treatment_b_soc'  # <-- LEAKAGE IF INCLUDED
+        'treatment_b_soc'  # <-- LEAKAGE IF INCLUDED treatment soil sample data or target variable
     ]
     
     X = df.drop(columns=drop_cols)
