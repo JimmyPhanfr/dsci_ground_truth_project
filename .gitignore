@@ -1,20 +1,18 @@
-# 1. Ignore specific files or file extensions anywhere in the project,
+# 1. Ignore specific files or file extensions anywhere in the project
 *.csv
 *.xlsx
 *.zip
 *.parquet
 *.png
 
-# 2. Ignore entire folders (and everything inside them)
-.venv/
-
 # 2. Ignore the contents inside the folder (instead of the folder itself)
 data_sources/*
 eda_outputs/*
 
 # 3. Ignore specific sensitive files
-# .env
-# config.py
+# .env/
+# config.py/
+.venv/
 
 # 4. Force track the metadata file
 !data_sources/data_sources_metadata.md
