@@ -8,9 +8,17 @@ import folium
 from streamlit_folium import st_folium
 
 st.set_page_config(page_title="SOC Forecaster — Similar Sites Map", layout="wide")
+
+LABELS = st.session_state.get("display_labels", {})
+
+
+def lbl(key: str) -> str:
+    return LABELS.get(key, key)
+
+
 st.title("Similar Training Sites Map")
 st.caption(
-    "Explore training sites from the dataset used by the model."
+    "Explore training sites from the dataset used by the model. "
     "Markers shift from orange (fewer experiments) to blue (more experiments)."
 )
 
@@ -44,37 +52,6 @@ PAYLOAD_TO_FEATURE = {
     "mat_c": "temp_c",
     "map_mm": "map_mm",
     "elevation_m": "elevation_m",
-}
-
-# Human-readable labels for map popups and the Site Details table
-DISPLAY_LABELS = {
-    "similarity_rank": "Similarity Rank",
-    "similarity_pct": "Similarity Score (%)",
-    "similarity_distance": "Feature Distance",
-    "sitecode": "Site Code",
-    "state_prov": "State / Province",
-    "num_of_experiments": "Experiments Count",
-    "site_latitude": "Latitude",
-    "site_longitude": "Longitude",
-    "site_mean_temp": "Mean Annual Temp (°C)",
-    "site_precip": "Annual Precipitation (mm)",
-    "site_elevation": "Elevation (m)",
-    "median_sand_%": "Median Sand (%)",
-    "median_silt_%": "Median Silt (%)",
-    "median_clay_%": "Median Clay (%)",
-    "median_bd_2mm": "Median Bulk Density (g/cm³)",
-    "silt_pct": "Silt (%)",
-    "clay_pct": "Clay (%)",
-    "sand_pct": "Sand (%)",
-    "map_mm": "Annual Precipitation (mm)",
-    "elevation_m": "Elevation (m)",
-    "tillage_intensity": "Tillage Intensity",
-    "crop_rotation_length": "Crop Rotation Length",
-    "residue_management": "Residue Management",
-    "cover_crop_type": "Cover Crop Type",
-    "total_crops": "Total Crops",
-    "fertilizer_type": "Fertilizer Type",
-    "crop_rot_cat": "Crop Rotation Category",
 }
 
 
@@ -139,8 +116,7 @@ def find_similar_sites(
 
 def format_for_display(df: pd.DataFrame) -> pd.DataFrame:
     """Renames columns to human-readable labels for table and popup rendering."""
-    rename_map = {col: DISPLAY_LABELS.get(col, col) for col in df.columns}
-    return df.rename(columns=rename_map)
+    return df.rename(columns={col: lbl(col) for col in df.columns})
 
 
 def exp_count_to_hex_color(
@@ -186,8 +162,7 @@ def build_sites_map(
         for col_name, val in row.items():
             if col_name == "similarity_rank" and not show_similarity_rank:
                 continue
-            label = DISPLAY_LABELS.get(col_name, col_name)
-            detail_lines.append(f"<b>{label}:</b> {val}")
+            detail_lines.append(f"<b>{lbl(col_name)}:</b> {val}")
 
         popup_html = (
             "<div style='font-size:12px; line-height:1.45;'>"
@@ -197,10 +172,10 @@ def build_sites_map(
 
         tooltip_text = (
             f"#{rank} {row['sitecode']} ({row['state_prov']}) | "
-            f"{DISPLAY_LABELS['num_of_experiments']}: {int(row['num_of_experiments'])}"
+            f"{lbl('num_of_experiments')}: {int(row['num_of_experiments'])}"
             if show_similarity_rank
             else f"{row['sitecode']} ({row['state_prov']}) | "
-            f"{DISPLAY_LABELS['num_of_experiments']}: {int(row['num_of_experiments'])}"
+            f"{lbl('num_of_experiments')}: {int(row['num_of_experiments'])}"
         )
 
         folium.CircleMarker(
@@ -226,7 +201,9 @@ if not SITES_INFO_PATH.exists():
     st.stop()
 
 sites_df = load_dashboard_sites(SITES_INFO_PATH)
-has_field = "field_payload" in st.session_state and bool(st.session_state["field_payload"])
+has_field = bool(st.session_state.get("field_submitted", False)) and bool(
+    st.session_state.get("field_payload")
+)
 
 min_exp = float(sites_df["num_of_experiments"].min())
 max_exp = float(sites_df["num_of_experiments"].max())
@@ -248,7 +225,8 @@ with ctrl_col1:
 with ctrl_col2:
     if has_field:
         st.success(
-            f"Comparing against your Step 1 field profile across: `{', '.join(DISPLAY_LABELS.get(feat, feat) for feat in SIMILARITY_FEATURES)}`."
+            f"Comparing against your Step 1 field profile across: "
+            f"`{', '.join(lbl(feat) for feat in SIMILARITY_FEATURES)}`."
         )
     else:
         st.info(
@@ -258,7 +236,7 @@ with ctrl_col2:
 st.markdown(
     f"""
     <div style="display:flex; align-items:center; gap:10px; margin:6px 0 12px 0; font-size:0.9rem;">
-        <span><b>{DISPLAY_LABELS['num_of_experiments']}:</b></span>
+        <span><b>{lbl('num_of_experiments')}:</b></span>
         <span style="display:inline-block; width:14px; height:14px; border-radius:50%; background:#f97316; border:1px solid #1e293b;"></span>
         <span>Fewer ({int(min_exp)})</span>
         <div style="width:140px; height:10px; border-radius:5px; background:linear-gradient(to right, #f97316, #1d4ed8);"></div>

@@ -2,13 +2,29 @@ import streamlit as st
 import pandas as pd
 
 st.set_page_config(page_title="SOC Forecaster — Results", layout="wide")
+
+LABELS = st.session_state.get("display_labels", {})
+
+
+def lbl(key: str) -> str:
+    return LABELS.get(key, key)
+
+
+def format_df(df: pd.DataFrame) -> pd.DataFrame:
+    return df.rename(columns={col: lbl(col) for col in df.columns})
+
+has_field = bool(st.session_state.get("field_submitted", False)) and bool(
+    st.session_state.get("field_payload")
+)
+
 st.title("Step 3: Forecasted Change in SOC (ΔSOC)")
 
-if "field_payload" not in st.session_state or "scenarios" not in st.session_state:
-    st.warning("Missing field details or candidate practices. Start from Step 1.")
+if not has_field or "scenarios" not in st.session_state:
+    st.warning("Missing field details or candidate practices. Start from Step 1 or check Step 2.")
     if st.button("Start Over"):
         st.switch_page("pages/1_field_input.py")
     st.stop()
+
 scenarios = st.session_state["scenarios"]
 df_scenarios = pd.DataFrame(scenarios)
 
@@ -38,14 +54,13 @@ def predict_delta_soc(df: pd.DataFrame) -> pd.Series:
 df_results = df_scenarios.copy()
 df_results["predicted_delta_soc"] = predict_delta_soc(df_results)
 
-# Top-level summary metrics
 cols = st.columns(min(len(df_results), 4))
 for idx, (_, row) in enumerate(df_results.iterrows()):
     with cols[idx % len(cols)]:
         st.metric(
             label=row["scenario_name"],
             value=f"{row['predicted_delta_soc']:+.4f}",
-            delta=f"Baseline SOC: {row['baseline_soc']:.2f}%",
+            delta=f"{lbl('baseline_soc')}: {row['baseline_soc']:.2f}%",
         )
 
 st.subheader("Forecast Comparison Table")
@@ -60,10 +75,20 @@ display_cols = [
     "fertilizer_type",
     "crop_rot_cat",
 ]
-st.dataframe(df_results[display_cols], use_container_width=True)
+formatted_results = format_df(df_results[display_cols]).rename(
+    columns={
+        "scenario_name": "Scenario Name",
+        "predicted_delta_soc": "Predicted ΔSOC",
+    }
+)
+st.dataframe(formatted_results, use_container_width=True, hide_index=True)
 
 st.subheader("Predicted ΔSOC by Candidate Scenario")
-chart_df = df_results.set_index("scenario_name")[["predicted_delta_soc"]]
+chart_df = (
+    df_results.set_index("scenario_name")[["predicted_delta_soc"]]
+    .rename(columns={"predicted_delta_soc": "Predicted ΔSOC"})
+)
+chart_df.index.name = "Scenario Name"
 st.bar_chart(chart_df)
 
 col1, col2 = st.columns(2)

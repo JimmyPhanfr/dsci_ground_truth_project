@@ -40,6 +40,13 @@ def build_dashboard_sites_info(
     sites_raw = pd.read_csv(Path(sites_path))
     ml_raw = pd.read_csv(Path(ml_dataset_path))
 
+    # The are 161 rows in ml_raw that repeat a (site, control, treatment) pair. Remove duplicates 
+    subset_cols = ["sitecode", "treatmentid_control", "treatmentid_treatment"]
+    before_count = len(ml_raw)
+    ml_raw = ml_raw.drop_duplicates(subset=subset_cols, keep="first").reset_index(drop=True)
+    after_count = len(ml_raw)
+    print(f"Dropped {before_count - after_count} duplicate rows ({before_count} -> {after_count}).")
+
     sites_cols = [
         "sitecode",
         "state_prov",
@@ -62,6 +69,7 @@ def build_dashboard_sites_info(
 
     ml_site_summary = pd.DataFrame(agg_records)
     ml_site_summary["num_of_experiments"] = ml_site_summary["num_of_experiments"].astype(int)
+
 
     # 3. Join site metadata with aggregated ml_dataset3 summary on sitecode
     combined = pd.merge(sites_subset, ml_site_summary, on="sitecode", how="inner")
