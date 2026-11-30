@@ -17,7 +17,7 @@ Post-treatment data: `train_baseline.py` drops `treatment_b_soc` but retains `tr
 
 Mirrored observations: 101 pairs of observations exist in both directions (A vs B and B vs A but with a negated target). These are kept because they are on the same site and can teach the model to flip the direction of the effect when switching practices. It is worth noting that these pairs exist.
 
-Other data details: There are trailing spaces in the category values (e.g. `"none "`, `"synthetic "`). These have been stripped. All rows have the same irrigation value on control and treatment so irrigation cannot contribute to the practice effect. 284 of the data points are from Mexican sites (identified as `MX*`) but the project dataset card shows only U.S. sites are used. Either the data or the dataset card needs updating.
+Other data details: There are trailing spaces in the category values (e.g. `"none "`, `"synthetic "`). These have been stripped. All rows have the same irrigation value on control and treatment so irrigation cannot contribute to the practice effect. 284 of the data points are from Mexican sites (identified as `MX*`).
 
 ## 2. Validation setup
 

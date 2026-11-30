@@ -11,7 +11,8 @@ if HEADER_IMAGE_PATH.exists():
 else:
     st.warning(f"Header image not found at `{HEADER_IMAGE_PATH}`.")
 
-st.title("About This Project")
+st.title("The SOC Forecaster Dashboard")
+st.subheader("Developed by Team Ground Truth: Jimmy Phan, Andi Covel, Ethan Mote")
 st.caption("Explore how agricultural management practices relate to Soil Organic Carbon (SOC) change.")
 
 st.markdown(
