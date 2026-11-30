@@ -15,7 +15,6 @@ To install required depencies before running the code, please refer below.
 
 # Project Environment Setup
 # Follow these steps to create an isolated virtual environment and install all required Python dependencies.
-# TODO: TEST BEFORE FINISHING PROJECT AS THINGS MIGHT CHANGE
 
 0. Create a Virtual Environment (SHOULD BE DONE ALREADY! DO NOT DO unless .venv is not the project folder)
 
@@ -54,3 +53,20 @@ To install required depencies before running the code, please refer below.
     $ python -m ipykernel install --user --name=soc-modeling-env --display-name "Python (SOC Modeling)"
 
 4. Select the .venv as the python environment - the code should be ready to execute.
+
+# Run the Dashboard
+# Follow these steps to run the dashboard on the browser
+
+1. Install Dependencies
+
+    This should already be fulfilled, else, follow step 1 and 2 for setting up the project envirnment
+    The dashboard requires several python libraries to run
+
+2. Execute script in the terminal, run the following exactly:
+
+    $ streamlit run dashboard\app.py        
+
+3. Exit the dashboard
+
+    While in the terminal, execute the command: ctrl + c
+    This should abort the streamlit dashboard app and grant normal access to the terminal again.

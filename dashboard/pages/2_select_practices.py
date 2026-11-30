@@ -7,7 +7,7 @@ st.title("Step 2: Build Custom Management Scenarios")
 if "field_payload" not in st.session_state:
     st.warning("No field details found yet. Please fill out Step 1 first.")
     if st.button("Go to Field Details"):
-        st.switch_page("1_field_input.py")
+        st.switch_page("pages/1_field_input.py")
     st.stop()
 
 if st.session_state.pop("scenarios_cleared_notice", False):
@@ -29,7 +29,7 @@ with st.container(border=True):
         st.caption("Reference values carried into every candidate scenario you build below.")
     with btn_col:
         if st.button("✏️ Edit Details", use_container_width=True):
-            st.switch_page("1_field_input.py")
+            st.switch_page("pages/1_field_input.py")
 
     st.divider()
 

@@ -21,3 +21,7 @@ eda_outputs/*
 # 5. Force track any ml_ready_datasets
 !ml_ready_datasets/
 !ml_ready_datasets/**
+
+# 6. Force track any dashboard commons files (e.g., CSVs) that are needed for the dashboard to function
+!dashboard/commons/
+!dashboard/commons/**
