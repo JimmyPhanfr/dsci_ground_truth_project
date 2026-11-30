@@ -107,16 +107,13 @@ def render_field_payload_card(payload: dict, show_edit_button: bool = False) -> 
 
         with prac_col:
             st.markdown("**Current Practices**")
-            st.markdown(f"- **{lbl('tillage_intensity')}:** {payload.get('tillage_intensity', 'None')}")
+            st.markdown(f"- **{lbl('crop_rotation_length')}:** {payload.get('crop_rotation_length', 'None')} year(s) ")
+            st.markdown(f"- **{lbl('crop_rot_cat')}:** {payload.get('crop_rot_cat', 'None')}")
             st.markdown(f"- **{lbl('cover_crop_type')}:** {payload.get('cover_crop_type', 'None')}")
-            st.markdown(
-                f"- **{lbl('crop_rotation_length')}:** {payload.get('crop_rotation_length', 'None')} yrs "
-                f"({int(payload.get('total_crops', 0))} {lbl('total_crops').lower()})"
-            )
+            st.markdown(f"- **{lbl('total_crops')}:** {payload.get('total_crops', 'None')}")
+            st.markdown(f"- **{lbl('tillage_intensity')}:** {payload.get('tillage_intensity', 'None')}")
             st.markdown(f"- **{lbl('residue_management')}:** {payload.get('residue_management', 'None')}")
             st.markdown(f"- **{lbl('fertilizer_type')}:** {payload.get('fertilizer_type', 'None')}")
-            st.markdown(f"- **{lbl('crop_rot_cat')}:** {payload.get('crop_rot_cat', 'None')}")
-
 
 @st.dialog("Field Payload", width="large")
 def _field_payload_dialog(payload: dict) -> None:

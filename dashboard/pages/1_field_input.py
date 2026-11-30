@@ -22,7 +22,7 @@ def safe_index(options: list, key: str, default_idx: int = 0) -> int:
 
 
 tillage_options = ["None", "Minimum", "Moderate", "Intense"]
-rotation_options = ["Perennial or None", "1", "2", "3", "+4"]
+rotation_len_options = ["Perennial or None", "1", "2", "3", "+4"]
 residue_options = ["None", "Partial Removal", "Full Removal"]
 cover_options = ["None", "Legume", "Non-Legume", "Mixed"]
 fertilizer_options = ["None", "Organic", "Synthetic", "Both (Mixed)"]
@@ -94,27 +94,21 @@ with st.form("field_test_form"):
     st.subheader("Current Practices")
     col_f, col_g = st.columns(2)
     with col_f:
-        tillage_intensity = st.selectbox(
-            lbl("tillage_intensity"),
-            options=tillage_options,
-            index=safe_index(tillage_options, "tillage_intensity"),
-        )
         crop_rotation_length = st.selectbox(
             f"{lbl('crop_rotation_length')} (years)",
-            options=rotation_options,
-            index=safe_index(rotation_options, "crop_rotation_length"),
+            options=rotation_len_options,
+            index=safe_index(rotation_len_options, "crop_rotation_length"),
         )
-        residue_management = st.selectbox(
-            lbl("residue_management"),
-            options=residue_options,
-            index=safe_index(residue_options, "residue_management"),
+        crop_rot_cat = st.selectbox(
+            lbl("crop_rot_cat"),
+            options=crop_rot_cat_options,
+            index=safe_index(crop_rot_cat_options, "crop_rot_cat"),
         )
         cover_crop_type = st.selectbox(
             lbl("cover_crop_type"),
             options=cover_options,
             index=safe_index(cover_options, "cover_crop_type"),
         )
-    with col_g:
         total_crops = st.number_input(
             f"{lbl('total_crops')} in Rotation",
             min_value=1,
@@ -122,15 +116,21 @@ with st.form("field_test_form"):
             value=int(saved.get("total_crops", 1)),
             step=1,
         )
+    with col_g:
+        tillage_intensity = st.selectbox(
+            lbl("tillage_intensity"),
+            options=tillage_options,
+            index=safe_index(tillage_options, "tillage_intensity"),
+        )
+        residue_management = st.selectbox(
+            lbl("residue_management"),
+            options=residue_options,
+            index=safe_index(residue_options, "residue_management"),
+        )
         fertilizer_type = st.selectbox(
             lbl("fertilizer_type"),
             options=fertilizer_options,
             index=safe_index(fertilizer_options, "fertilizer_type"),
-        )
-        crop_rot_cat = st.selectbox(
-            lbl("crop_rot_cat"),
-            options=crop_rot_cat_options,
-            index=safe_index(crop_rot_cat_options, "crop_rot_cat"),
         )
 
     submitted = st.form_submit_button("Save & Choose Practices")

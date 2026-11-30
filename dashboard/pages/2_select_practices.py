@@ -45,14 +45,6 @@ st.caption(
     "to evaluate together as a single scenario."
 )
 
-tillage_options = ["None", "Minimum", "Moderate", "Intense"]
-tillage_labels = {
-    "None": "None (No-Till)",
-    "Minimum": "Minimum",
-    "Moderate": "Moderate",
-    "Intense": "Intense",
-}
-
 with st.form("scenario_builder_form"):
     scenario_label = st.text_input(
         "Scenario Name (optional — auto-generated if left blank)",
@@ -61,28 +53,20 @@ with st.form("scenario_builder_form"):
 
     col1, col2 = st.columns(2)
     with col1:
-        cand_tillage = st.selectbox(
-            lbl("tillage_intensity"),
-            options=tillage_options,
-            index=tillage_options.index(base["tillage_intensity"])
-            if base["tillage_intensity"] in tillage_options
-            else 0,
-            format_func=lambda x: tillage_labels[x],
-        )
-        rotation_options = ["Perennial or None", "1", "2", "3", "+4"]
+        rotation_len_options = ["Perennial or None", "1", "2", "3", "+4"]
         cand_rotation = st.selectbox(
             f"{lbl('crop_rotation_length')} (years)",
-            options=rotation_options,
-            index=rotation_options.index(base["crop_rotation_length"])
-            if base["crop_rotation_length"] in rotation_options
+            options=rotation_len_options,
+            index=rotation_len_options.index(base["crop_rotation_length"])
+            if base["crop_rotation_length"] in rotation_len_options
             else 0,
         )
-        residue_options = ["None", "Partial Removal", "Full Removal"]
-        cand_residue = st.selectbox(
-            lbl("residue_management"),
-            options=residue_options,
-            index=residue_options.index(base["residue_management"])
-            if base["residue_management"] in residue_options
+        crop_rot_options = ["Non-Perennial/Other", "Perennial/Mixed"]
+        cand_crop_rot_cat = st.selectbox(
+            lbl("crop_rot_cat"),
+            options=crop_rot_options,
+            index=crop_rot_options.index(base["crop_rot_cat"])
+            if base["crop_rot_cat"] in crop_rot_options
             else 0,
         )
         cover_options = ["None", "Legume", "Non-Legume", "Mixed"]
@@ -93,8 +77,6 @@ with st.form("scenario_builder_form"):
             if base["cover_crop_type"] in cover_options
             else 0,
         )
-
-    with col2:
         cand_total_crops = st.number_input(
             f"{lbl('total_crops')} in Rotation",
             min_value=1,
@@ -102,20 +84,37 @@ with st.form("scenario_builder_form"):
             value=int(base["total_crops"]),
             step=1,
         )
+
+    with col2:
+        tillage_options = ["None", "Minimum", "Moderate", "Intense"]
+        tillage_labels = {
+            "None": "None (No-Till)",
+            "Minimum": "Minimum",
+            "Moderate": "Moderate",
+            "Intense": "Intense",
+        }
+        cand_tillage = st.selectbox(
+            lbl("tillage_intensity"),
+            options=tillage_options,
+            index=tillage_options.index(base["tillage_intensity"])
+            if base["tillage_intensity"] in tillage_options
+            else 0,
+            format_func=lambda x: tillage_labels[x],
+        )
+        residue_options = ["None", "Partial Removal", "Full Removal"]
+        cand_residue = st.selectbox(
+            lbl("residue_management"),
+            options=residue_options,
+            index=residue_options.index(base["residue_management"])
+            if base["residue_management"] in residue_options
+            else 0,
+        )
         fertilizer_options = ["None", "Organic", "Synthetic", "Both (Mixed)"]
         cand_fertilizer_type = st.selectbox(
             lbl("fertilizer_type"),
             options=fertilizer_options,
             index=fertilizer_options.index(base["fertilizer_type"])
             if base["fertilizer_type"] in fertilizer_options
-            else 0,
-        )
-        crop_rot_options = ["Non-Perennial/Other", "Perennial/Mixed"]
-        cand_crop_rot_cat = st.selectbox(
-            lbl("crop_rot_cat"),
-            options=crop_rot_options,
-            index=crop_rot_options.index(base["crop_rot_cat"])
-            if base["crop_rot_cat"] in crop_rot_options
             else 0,
         )
 

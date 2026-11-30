@@ -19,7 +19,8 @@ def lbl(key: str) -> str:
 st.title("Similar Training Sites Map")
 st.caption(
     "Explore training sites from the dataset used by the model. "
-    "Markers shift from orange (fewer experiments) to blue (more experiments)."
+    "Marker colors represent experiment-count categories, "
+    "ranging from orange (1 experiment) to dark blue (21+ experiments)."
 )
 
 SITES_INFO_PATH = Path("dashboard") / "common" / "dashboard_sites_info.csv"
@@ -119,30 +120,26 @@ def format_for_display(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(columns={col: lbl(col) for col in df.columns})
 
 
-def exp_count_to_hex_color(
-    count: float,
-    min_count: float,
-    max_count: float,
-) -> str:
+def exp_count_to_hex_color(count: float) -> str:
     """
-    Interpolates linearly from Orange (#f97316) at `min_count` to
-    Blue (#1d4ed8) at `max_count` based on `num_of_experiments`.
+    Assigns discrete colors based on the number of experiments.
+    Improved from an linaer interpolation to a discrete color mapping for 
+    better visual distinctionas most sites have a low number of experiments.
     """
-    if max_count <= min_count:
-        t = 0.5
+    if count <= 1:
+        return "#F97316"
+    elif count <= 3:
+        return "#FDBA74"
+    elif count <= 10:
+        return "#FDE68A"
+    elif count <= 20:
+        return "#60A5FA"
     else:
-        t = float(np.clip((count - min_count) / (max_count - min_count), 0.0, 1.0))
-
-    r = round(249 + (29 - 249) * t)
-    g = round(115 + (78 - 115) * t)
-    b = round(22 + (216 - 22) * t)
-    return f"#{r:02x}{g:02x}{b:02x}"
+        return "#1D4ED8"
 
 
 def build_sites_map(
     df: pd.DataFrame,
-    min_exp: float,
-    max_exp: float,
     show_similarity_rank: bool = False,
 ) -> folium.Map:
     """Renders a Folium map with human-readable field names in popups and tooltips."""
@@ -151,11 +148,11 @@ def build_sites_map(
 
     center_lat = float(df["site_latitude"].mean())
     center_lon = float(df["site_longitude"].mean())
-    fmap = folium.Map(location=[center_lat, center_lon], zoom_start=4)
+    fmap = folium.Map(location=[center_lat, center_lon], zoom_start=3)
 
     for rank, (_, row) in enumerate(df.iterrows(), start=1):
         color_hex = exp_count_to_hex_color(
-            row["num_of_experiments"], min_exp, max_exp
+            row["num_of_experiments"]
         )
 
         detail_lines = []
@@ -169,13 +166,15 @@ def build_sites_map(
             + "<br>".join(detail_lines)
             + "</div>"
         )
+        
+        count = int(row["num_of_experiments"])
 
         tooltip_text = (
             f"#{rank} {row['sitecode']} ({row['state_prov']}) | "
-            f"{lbl('num_of_experiments')}: {int(row['num_of_experiments'])}"
+            f"{lbl('num_of_experiments')}: {count}"
             if show_similarity_rank
             else f"{row['sitecode']} ({row['state_prov']}) | "
-            f"{lbl('num_of_experiments')}: {int(row['num_of_experiments'])}"
+            f"{lbl('num_of_experiments')}: {count}"
         )
 
         folium.CircleMarker(
@@ -205,11 +204,49 @@ has_field = bool(st.session_state.get("field_submitted", False)) and bool(
     st.session_state.get("field_payload")
 )
 
-min_exp = float(sites_df["num_of_experiments"].min())
-max_exp = float(sites_df["num_of_experiments"].max())
 
-ctrl_col1, ctrl_col2 = st.columns([2, 3])
-with ctrl_col1:
+if has_field:
+    st.success(
+        f"Comparing against your field profile across: "
+        f"`{', '.join(lbl(feat) for feat in SIMILARITY_FEATURES)}`."
+    )
+else:
+    st.info(
+        "Displaying all training sites so you can explore the map. "
+        "Submit your field details in Step 1 to see the most similar sites."
+    )
+
+col1, col2 = st.columns([2, 2])
+with col1: 
+    legend_html = f"""
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin:6px 0 12px 0; font-size:0.9rem;">
+            <b>{lbl('num_of_experiments')}:</b>
+            <span style="display:flex; align-items:center; gap:5px;">
+                <span style="width:14px; height:14px; border-radius:50%; background:#F97316; border:1px solid #1e293b;"></span>
+                1
+            </span>
+            <span style="display:flex; align-items:center; gap:5px;">
+                <span style="width:14px; height:14px; border-radius:50%; background:#FDBA74; border:1px solid #1e293b;"></span>
+                2-3
+            </span>
+            <span style="display:flex; align-items:center; gap:5px;">
+                <span style="width:14px; height:14px; border-radius:50%; background:#FDE68A; border:1px solid #1e293b;"></span>
+                4-10
+            </span>
+            <span style="display:flex; align-items:center; gap:5px;">
+                <span style="width:14px; height:14px; border-radius:50%; background:#60A5FA; border:1px solid #1e293b;"></span>
+                11-20
+            </span>
+            <span style="display:flex; align-items:center; gap:5px;">
+                <span style="width:14px; height:14px; border-radius:50%; background:#1D4ED8; border:1px solid #1e293b;"></span>
+                21+
+            </span>
+        </div>
+        """
+
+    st.markdown(legend_html, unsafe_allow_html=True)
+
+with col2:
     if has_field:
         top_k = st.slider(
             "Number of most similar sites to display",
@@ -220,32 +257,7 @@ with ctrl_col1:
         )
     else:
         top_k = len(sites_df)
-        st.caption("Showing all sites until baseline field stats are submitted in Step 1.")
 
-with ctrl_col2:
-    if has_field:
-        st.success(
-            f"Comparing against your Step 1 field profile across: "
-            f"`{', '.join(lbl(feat) for feat in SIMILARITY_FEATURES)}`."
-        )
-    else:
-        st.info(
-            "No baseline field stats submitted yet — displaying all training sites so you can explore the map."
-        )
-
-st.markdown(
-    f"""
-    <div style="display:flex; align-items:center; gap:10px; margin:6px 0 12px 0; font-size:0.9rem;">
-        <span><b>{lbl('num_of_experiments')}:</b></span>
-        <span style="display:inline-block; width:14px; height:14px; border-radius:50%; background:#f97316; border:1px solid #1e293b;"></span>
-        <span>Fewer ({int(min_exp)})</span>
-        <div style="width:140px; height:10px; border-radius:5px; background:linear-gradient(to right, #f97316, #1d4ed8);"></div>
-        <span>More ({int(max_exp)})</span>
-        <span style="display:inline-block; width:14px; height:14px; border-radius:50%; background:#1d4ed8; border:1px solid #1e293b;"></span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
 
 displayed_sites = find_similar_sites(
     sites_df=sites_df,
@@ -256,7 +268,7 @@ displayed_sites = find_similar_sites(
 
 display_df = format_for_display(displayed_sites)
 
-map_col, table_col = st.columns([3, 2])
+map_col, table_col = st.columns([2, 2])
 
 with map_col:
     st.subheader(
@@ -266,8 +278,6 @@ with map_col:
     )
     fmap = build_sites_map(
         df=displayed_sites,
-        min_exp=min_exp,
-        max_exp=max_exp,
         show_similarity_rank=has_field,
     )
     st_folium(fmap, width=None, height=460, use_container_width=True)
