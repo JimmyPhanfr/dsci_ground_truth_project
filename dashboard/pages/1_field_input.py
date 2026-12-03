@@ -1,27 +1,37 @@
 import streamlit as st
-
-st.set_page_config(page_title="SOC Forecaster — Field Details", layout="wide")
-
-
-LABELS = st.session_state.get("display_labels", {})
-
 # Field Options for select boxes stored in ui_options.py to avoid circular imports
 import ui_options
 
+st.set_page_config(page_title="SOC Forecaster — Field Details", layout="wide")
+
+LABELS = st.session_state.get("display_labels", {})
+
 
 def lbl(key: str) -> str:
+    """Returns the human-readable display label for a session/model key."""
     return LABELS.get(key, key)
 
 
-st.title("Step 1: Field & Baseline Management Details")
-st.caption("Enter your current field and site conditions. You will choose candidate practices to test on the next screen.")
-
-saved = st.session_state.get("field_payload", {})
-
 def safe_index(options: list, key: str, default_idx: int = 0) -> int:
+    """Finds the index of a previously saved value in `options`, or falls back safely."""
     val = saved.get(key)
     return options.index(val) if val in options else default_idx
 
+
+# ---------------------------------------------------------------------------
+# Page header & saved baseline payload
+# ---------------------------------------------------------------------------
+st.title("Step 1: Field & Baseline Management Details")
+st.caption(
+    "Enter your current field and site conditions. You will choose candidate practices "
+    "to test on the next screen."
+)
+
+saved = st.session_state.get("field_payload", {})
+
+# ---------------------------------------------------------------------------
+# Baseline field, climate, and management form
+# ---------------------------------------------------------------------------
 with st.form("field_test_form"):
     st.subheader("Soil & Field Details")
     col_a, col_b = st.columns(2)
@@ -40,6 +50,7 @@ with st.form("field_test_form"):
             value=float(saved.get("clay_pct", 25.0)),
             step=0.01,
         )
+        # Sand % is collected for soil texture completeness/validation alongside silt and clay
         sand_pct = st.number_input(
             lbl("sand_pct"),
             min_value=0.0,
@@ -148,7 +159,11 @@ with st.form("field_test_form"):
 
     submitted = st.form_submit_button("Save & Choose Practices")
 
+# ---------------------------------------------------------------------------
+# Save baseline payload & route to Step 2
+# ---------------------------------------------------------------------------
 if submitted:
+    # Surface a non-blocking warning if clay + sand + silt doesn't sum to 100%
     texture_sum = clay_pct + sand_pct + silt_pct
     if abs(texture_sum - 100.0) > 1e-6:
         st.session_state["texture_warning"] = (
@@ -158,6 +173,7 @@ if submitted:
     else:
         st.session_state.pop("texture_warning", None)
 
+    # Clear previously queued scenarios so they don't mix with a new baseline
     if st.session_state.get("custom_scenarios"):
         st.session_state["custom_scenarios"] = []
         st.session_state["scenarios_cleared_notice"] = True

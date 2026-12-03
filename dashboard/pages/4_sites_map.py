@@ -1,10 +1,10 @@
 from pathlib import Path
-import streamlit as st
-import pandas as pd
-import numpy as np
-from sklearn.preprocessing import StandardScaler
-from sklearn.neighbors import NearestNeighbors
 import folium
+import numpy as np
+import pandas as pd
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import StandardScaler
+import streamlit as st
 from streamlit_folium import st_folium
 
 st.set_page_config(page_title="SOC Forecaster — Similar Sites Map", layout="wide")
@@ -13,16 +13,13 @@ LABELS = st.session_state.get("display_labels", {})
 
 
 def lbl(key: str) -> str:
+    """Returns the human-readable display label for a session/model key."""
     return LABELS.get(key, key)
 
 
-st.title("Similar Training Sites Map")
-st.caption(
-    "Explore training sites from the dataset used by the model. "
-    "Marker colors represent experiment-count categories, "
-    "ranging from orange (1 experiment) to dark blue (21+ experiments)."
-)
-
+# ---------------------------------------------------------------------------
+# Feature mappings & constants
+# ---------------------------------------------------------------------------
 SITES_INFO_PATH = Path("dashboard") / "common" / "dashboard_sites_info.csv"
 
 SIMILARITY_FEATURES = [
@@ -56,6 +53,9 @@ PAYLOAD_TO_FEATURE = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Data loading & site similarity helpers
+# ---------------------------------------------------------------------------
 @st.cache_data
 def load_dashboard_sites(csv_path: Path) -> pd.DataFrame:
     """Loads the pre-joined site metadata and median soil summary table."""
@@ -69,11 +69,14 @@ def _extract_user_feature_vector(field_payload: dict) -> np.ndarray:
         if feat in field_payload:
             vals.append(float(field_payload[feat]))
         else:
+            # Support legacy/alternate payload keys (such as soil_bd or mat_c)
             payload_key = next(
                 (k for k, v in PAYLOAD_TO_FEATURE.items() if v == feat), None
             )
             if payload_key is None or payload_key not in field_payload:
-                raise KeyError(f"Missing required similarity feature '{feat}' in field_payload.")
+                raise KeyError(
+                    f"Missing required similarity feature '{feat}' in field_payload."
+                )
             vals.append(float(field_payload[payload_key]))
     return np.array([vals], dtype=float)
 
@@ -84,14 +87,10 @@ def find_similar_sites(
     k: int = 5,
     features: list[str] | None = None,
 ) -> pd.DataFrame:
-    """
-    Finds the `k` most similar training sites using standardized Euclidean distance
+    """Finds the `k` most similar training sites using standardized Euclidean distance
     over `features`. If `field_payload` is None or empty, returns all sites.
     """
-    if sites_df.empty:
-        return sites_df.copy()
-
-    if not field_payload:
+    if sites_df.empty or not field_payload:
         return sites_df.copy()
 
     active_features = features if features is not None else SIMILARITY_FEATURES
@@ -120,22 +119,20 @@ def format_for_display(df: pd.DataFrame) -> pd.DataFrame:
     return df.rename(columns={col: lbl(col) for col in df.columns})
 
 
+# ---------------------------------------------------------------------------
+# Folium map rendering helpers
+# ---------------------------------------------------------------------------
 def exp_count_to_hex_color(count: float) -> str:
-    """
-    Assigns discrete colors based on the number of experiments.
-    Improved from an linaer interpolation to a discrete color mapping for 
-    better visual distinctionas most sites have a low number of experiments.
-    """
+    """Assigns discrete colors based on experiment count for clear visual grouping."""
     if count <= 1:
         return "#F97316"
-    elif count <= 3:
+    if count <= 3:
         return "#FDBA74"
-    elif count <= 10:
+    if count <= 10:
         return "#FDE68A"
-    elif count <= 20:
+    if count <= 20:
         return "#60A5FA"
-    else:
-        return "#1D4ED8"
+    return "#1D4ED8"
 
 
 def build_sites_map(
@@ -151,9 +148,7 @@ def build_sites_map(
     fmap = folium.Map(location=[center_lat, center_lon], zoom_start=3)
 
     for rank, (_, row) in enumerate(df.iterrows(), start=1):
-        color_hex = exp_count_to_hex_color(
-            row["num_of_experiments"]
-        )
+        color_hex = exp_count_to_hex_color(row["num_of_experiments"])
 
         detail_lines = []
         for col_name, val in row.items():
@@ -166,16 +161,10 @@ def build_sites_map(
             + "<br>".join(detail_lines)
             + "</div>"
         )
-        
-        count = int(row["num_of_experiments"])
 
-        tooltip_text = (
-            f"#{rank} {row['sitecode']} ({row['state_prov']}) | "
-            f"{lbl('num_of_experiments')}: {count}"
-            if show_similarity_rank
-            else f"{row['sitecode']} ({row['state_prov']}) | "
-            f"{lbl('num_of_experiments')}: {count}"
-        )
+        count = int(row["num_of_experiments"])
+        base_tooltip = f"{row['sitecode']} ({row['state_prov']}) | {lbl('num_of_experiments')}: {count}"
+        tooltip_text = f"#{rank} {base_tooltip}" if show_similarity_rank else base_tooltip
 
         folium.CircleMarker(
             location=[float(row["site_latitude"]), float(row["site_longitude"])],
@@ -192,7 +181,16 @@ def build_sites_map(
     return fmap
 
 
-# --- Main Page Execution ---
+# ---------------------------------------------------------------------------
+# Main page layout
+# ---------------------------------------------------------------------------
+st.title("Similar Training Sites Map")
+st.caption(
+    "Explore training sites from the dataset used by the model. "
+    "Marker colors represent experiment-count categories, "
+    "ranging from orange (1 experiment) to dark blue (21+ experiments)."
+)
+
 if not SITES_INFO_PATH.exists():
     st.error(
         f"Could not find `{SITES_INFO_PATH}`. Run your dataset builder script first."
@@ -203,7 +201,6 @@ sites_df = load_dashboard_sites(SITES_INFO_PATH)
 has_field = bool(st.session_state.get("field_submitted", False)) and bool(
     st.session_state.get("field_payload")
 )
-
 
 if has_field:
     st.success(
@@ -217,7 +214,7 @@ else:
     )
 
 col1, col2 = st.columns([2, 2])
-with col1: 
+with col1:
     legend_html = f"""
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin:6px 0 12px 0; font-size:0.9rem;">
             <b>{lbl('num_of_experiments')}:</b>
@@ -243,7 +240,6 @@ with col1:
             </span>
         </div>
         """
-
     st.markdown(legend_html, unsafe_allow_html=True)
 
 with col2:
@@ -257,7 +253,6 @@ with col2:
         )
     else:
         top_k = len(sites_df)
-
 
 displayed_sites = find_similar_sites(
     sites_df=sites_df,

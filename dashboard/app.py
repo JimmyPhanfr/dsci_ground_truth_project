@@ -1,5 +1,8 @@
 import streamlit as st
 
+# ---------------------------------------------------------------------------
+# Page configuration & shared constants
+# ---------------------------------------------------------------------------
 st.set_page_config(page_title="SOC Management Explorer", layout="wide")
 
 DEFAULT_FIELD_PAYLOAD = {
@@ -57,108 +60,170 @@ DISPLAY_LABELS = {
     "fertilizer_type": "Fertilizer Type",
     "crop_rot_cat": "Crop Rotation Category",
     "comparisontype": "Comparison Focus",
-    "irrigation_type": "Irrigation Type"
+    "irrigation_type": "Irrigation Type",
 }
 
+# ---------------------------------------------------------------------------
+# Session state initialization
+# ---------------------------------------------------------------------------
+# Expose display labels in session_state so multi-page views share consistent names
 st.session_state["display_labels"] = DISPLAY_LABELS
 
 if "field_payload" not in st.session_state:
-    st.session_state["field_payload"] = dict(DEFAULT_FIELD_PAYLOAD)
+  st.session_state["field_payload"] = dict(DEFAULT_FIELD_PAYLOAD)
 
 if "field_submitted" not in st.session_state:
-    st.session_state["field_submitted"] = False
+  st.session_state["field_submitted"] = False
 
 
+# ---------------------------------------------------------------------------
+# Shared UI components & state helpers
+# ---------------------------------------------------------------------------
 def render_app_header() -> None:
-    """Renders the shared app title and team subtitle."""
-    st.markdown("### SOC Forecaster")
-    st.caption("Developed by Team Ground Truth")
+  """Renders the shared app title and team subtitle."""
+  st.markdown("### SOC Forecaster")
+  st.caption("Developed by Team Ground Truth")
 
 
-def render_field_payload_card(payload: dict, show_edit_button: bool = False) -> None:
-    """Renders field_payload in a structured card layout."""
-    labels = st.session_state.get("display_labels", DISPLAY_LABELS)
-    lbl = lambda k: labels.get(k, k)
+def render_field_payload_card(
+    payload: dict, show_edit_button: bool = False
+) -> None:
+  """Renders the saved baseline field payload inside a three-column summary card."""
+  labels = st.session_state.get("display_labels", DISPLAY_LABELS)
+  lbl = lambda k: labels.get(k, k)
 
-    with st.container(border=True):
-        if show_edit_button:
-            header_col, btn_col = st.columns([4, 1])
-            with header_col:
-                st.subheader("Saved Baseline Field & Soil Profile")
-                st.caption("Current field payload stored in session state.")
-            with btn_col:
-                if st.button("✏️ Edit Details", use_container_width=True, key="dialog_edit_btn"):
-                    st.switch_page("pages/1_field_input.py")
-        else:
-            st.subheader("Saved Baseline Field & Soil Profile")
-            st.caption("Current field payload stored in session state.")
+  with st.container(border=True):
+    if show_edit_button:
+      header_col, btn_col = st.columns([4, 1])
+      with header_col:
+        st.subheader("Saved Baseline Field & Soil Profile")
+        st.caption("Current field payload stored in session state.")
+      with btn_col:
+        if st.button(
+            "✏️ Edit Details", use_container_width=True, key="dialog_edit_btn"
+        ):
+          st.switch_page("pages/1_field_input.py")
+    else:
+      st.subheader("Saved Baseline Field & Soil Profile")
+      st.caption("Current field payload stored in session state.")
 
-        soil_col, site_col, prac_col = st.columns(3)
+    soil_col, site_col, prac_col = st.columns(3)
 
-        with soil_col:
-            st.markdown("**Soil Properties**")
-            st.markdown(f"- **{lbl('baseline_soc')}:** {float(payload.get('baseline_soc', 0.0)):.2f}%")
-            st.markdown(f"- **{lbl('soil_bd')}:** {float(payload.get('soil_bd', 0.0)):.2f}")
-            st.markdown(
-                f"- **{lbl('clay_pct')} / {lbl('silt_pct')} / {lbl('sand_pct')}:** "
-                f"{float(payload.get('clay_pct', 0.0)):.1f}% / "
-                f"{float(payload.get('silt_pct', 0.0)):.1f}% / "
-                f"{float(payload.get('sand_pct', 0.0)):.1f}%"
-            )
+    with soil_col:
+      st.markdown("**Soil Properties**")
+      st.markdown(
+          f"- **{lbl('baseline_soc')}:**"
+          f" {float(payload.get('baseline_soc', 0.0)):.2f}%"
+      )
+      st.markdown(
+          f"- **{lbl('soil_bd')}:** {float(payload.get('soil_bd', 0.0)):.2f}"
+      )
+      st.markdown(
+          f"- **{lbl('clay_pct')} / {lbl('silt_pct')} / {lbl('sand_pct')}:** "
+          f"{float(payload.get('clay_pct', 0.0)):.1f}% / "
+          f"{float(payload.get('silt_pct', 0.0)):.1f}% / "
+          f"{float(payload.get('sand_pct', 0.0)):.1f}%"
+      )
 
-        with site_col:
-            st.markdown("**Site & Climate**")
-            st.markdown(f"- **{lbl('temp_c')}:** {float(payload.get('temp_c', 0.0)):.1f}")
-            st.markdown(f"- **{lbl('map_mm')}:** {float(payload.get('map_mm', 0.0)):.0f}")
-            st.markdown(f"- **{lbl('elevation_m')}:** {float(payload.get('elevation_m', 0.0)):.0f}")
+    with site_col:
+      st.markdown("**Site & Climate**")
+      st.markdown(
+          f"- **{lbl('temp_c')}:** {float(payload.get('temp_c', 0.0)):.1f}"
+      )
+      st.markdown(
+          f"- **{lbl('map_mm')}:** {float(payload.get('map_mm', 0.0)):.0f}"
+      )
+      st.markdown(
+          f"- **{lbl('elevation_m')}:**"
+          f" {float(payload.get('elevation_m', 0.0)):.0f}"
+      )
 
-        with prac_col:
-            st.markdown("**Current Practices**")
-            st.markdown(f"- **{lbl('crop_rotation_length')}:** {payload.get('crop_rotation_length', 'None')} year(s) ")
-            st.markdown(f"- **{lbl('crop_rot_cat')}:** {payload.get('crop_rot_cat', 'None')}")
-            st.markdown(f"- **{lbl('cover_crop_type')}:** {payload.get('cover_crop_type', 'None')}")
-            st.markdown(f"- **{lbl('cash_crop_ct')}:** {payload.get('cash_crop_ct', 'None')}")
-            st.markdown(f"- **{lbl('cover_crop_ct')}:** {payload.get('cover_crop_ct', 'None')}")
-            st.markdown(f"- **{lbl('perennial_crop_ct')}:** {payload.get('perennial_crop_ct', 'None')}")
-            st.markdown(f"- **{lbl('tillage_intensity')}:** {payload.get('tillage_intensity', 'None')}")
-            st.markdown(f"- **{lbl('residue_management')}:** {payload.get('residue_management', 'None')}")
-            st.markdown(f"- **{lbl('fertilizer_type')}:** {payload.get('fertilizer_type', 'None')}")
+    with prac_col:
+      st.markdown("**Current Practices**")
+      st.markdown(
+          f"- **{lbl('crop_rotation_length')}:**"
+          f" {payload.get('crop_rotation_length', 'None')} year(s) "
+      )
+      st.markdown(
+          f"- **{lbl('crop_rot_cat')}:** {payload.get('crop_rot_cat', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('cover_crop_type')}:**"
+          f" {payload.get('cover_crop_type', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('cash_crop_ct')}:**"
+          f" {payload.get('cash_crop_ct', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('cover_crop_ct')}:**"
+          f" {payload.get('cover_crop_ct', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('perennial_crop_ct')}:**"
+          f" {payload.get('perennial_crop_ct', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('tillage_intensity')}:**"
+          f" {payload.get('tillage_intensity', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('residue_management')}:**"
+          f" {payload.get('residue_management', 'None')}"
+      )
+      st.markdown(
+          f"- **{lbl('fertilizer_type')}:**"
+          f" {payload.get('fertilizer_type', 'None')}"
+      )
+
 
 @st.dialog("Field Payload", width="large")
 def _field_payload_dialog(payload: dict) -> None:
-    if not st.session_state.get("field_submitted", False):
-        st.info("Field form has not been submitted yet — showing current session values.")
-    render_field_payload_card(payload, show_edit_button=True)
+  """Displays current baseline field values in a modal dialog."""
+  if not st.session_state.get("field_submitted", False):
+    st.info(
+        "Field form has not been submitted yet — showing current session values."
+    )
+  render_field_payload_card(payload, show_edit_button=True)
 
 
 def reset_field_payload() -> None:
-    """Resets field_payload to zeros/None and clears submitted & scenario state."""
-    st.session_state["field_payload"] = dict(DEFAULT_FIELD_PAYLOAD)
-    st.session_state["field_submitted"] = False
-    st.session_state.pop("custom_scenarios", None)
-    st.session_state.pop("scenarios", None)
+  """Resets field_payload to defaults and clears submitted & scenario state."""
+  st.session_state["field_payload"] = dict(DEFAULT_FIELD_PAYLOAD)
+  st.session_state["field_submitted"] = False
+  st.session_state.pop("custom_scenarios", None)
+  st.session_state.pop("scenarios", None)
 
 
-#############################################
-## Navigation Pane (Sidebar) and Page Routing
-#############################################
-
-pg = st.navigation(
-    [
-        st.Page("./pages/0_about.py", title="About This Project", icon="ℹ️"),
-        st.Page("./pages/1_field_input.py", title="1. Field & Practices", icon="🌱"),
-        st.Page("./pages/2_select_practices.py", title="2. Select Scenario Practices", icon="⚙️"),
-        st.Page("./pages/3_forecast_results.py", title="3. Forecast Results", icon="📊"),
-        st.Page("./pages/4_sites_map.py", title="4. Similar Sites Map", icon="🗺️"),
-    ]
-)
+# ---------------------------------------------------------------------------
+# Navigation pane (sidebar) & page routing
+# ---------------------------------------------------------------------------
+pg = st.navigation([
+    st.Page("./pages/0_about.py", title="About This Project", icon="ℹ️"),
+    st.Page("./pages/1_field_input.py", title="1. Field & Practices", icon="🌱"),
+    st.Page(
+        "./pages/2_select_practices.py",
+        title="2. Select Scenario Practices",
+        icon="⚙️",
+    ),
+    st.Page(
+        "./pages/3_forecast_results.py", title="3. Forecast Results", icon="📊"
+    ),
+    st.Page(
+        "./pages/4_sites_map.py", title="4. Similar Sites Map", icon="🗺️"
+    ),
+])
 
 with st.sidebar:
-    st.caption("Session Field Controls")
-    if st.button("📋 Show Field Payload", use_container_width=True, key="nav_show_payload"):
-        _field_payload_dialog(st.session_state["field_payload"])
-    if st.button("🔄 Reset Field Payload", use_container_width=True, key="nav_reset_payload"):
-        reset_field_payload()
-        st.rerun()
+  st.caption("Session Field Controls")
+  if st.button(
+      "📋 Show Field Payload", use_container_width=True, key="nav_show_payload"
+  ):
+    _field_payload_dialog(st.session_state["field_payload"])
+  if st.button(
+      "🔄 Reset Field Payload", use_container_width=True, key="nav_reset_payload"
+  ):
+    reset_field_payload()
+    st.rerun()
 
 pg.run()

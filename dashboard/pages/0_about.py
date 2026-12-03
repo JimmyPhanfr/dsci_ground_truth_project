@@ -1,6 +1,9 @@
 from pathlib import Path
 import streamlit as st
 
+# ---------------------------------------------------------------------------
+# Page configuration & header artwork
+# ---------------------------------------------------------------------------
 st.set_page_config(page_title="SOC Forecaster — About", layout="wide")
 
 HEADER_IMAGE_PATH = Path("dashboard") / "common" / "hudsonRiverSchool_thanatopsis.jpg"
@@ -21,7 +24,9 @@ st.caption("Translating agronomic research and machine learning into interactive
 
 st.divider()
 
-# 1. Introduction (from CS Demo Short Abstract)
+# ---------------------------------------------------------------------------
+# 1. Project overview
+# ---------------------------------------------------------------------------
 st.subheader("Project Overview")
 st.markdown(
     "Escalating agricultural demand puts growing pressure on soil health, yet evaluating management "
@@ -39,7 +44,9 @@ st.markdown(
 
 st.divider()
 
-# 2. Dataset Summary (from Ground Truth Dataset Card) & 3. Model Summary (from Modeling Write-Up)
+# ---------------------------------------------------------------------------
+# 2. Dataset & modeling summaries
+# ---------------------------------------------------------------------------
 col_data, col_model = st.columns(2)
 
 with col_data:
@@ -79,12 +86,15 @@ with col_model:
 
 st.divider()
 
+# ---------------------------------------------------------------------------
+# 3. Final model holdout metrics
+# ---------------------------------------------------------------------------
 st.subheader("Final Model Metrics")
 st.markdown(
     "The final model is a **tuned Random Forest** trained on a **compact feature set** built "
     "by removing redundant features and engineering domain features. "
-    "The model metrics and the limited training dataset indicate the SOC Forecasting model " 
-    " best suited for **exploratory research and relative comparison** rather than farm-level carbon accounting. "
+    "The model metrics and the limited training dataset indicate the SOC Forecasting model "
+    "best suited for **exploratory research and relative comparison** rather than farm-level carbon accounting."
 )
 st.markdown(
     """
@@ -99,6 +109,9 @@ st.markdown(
 
 st.divider()
 
+# ---------------------------------------------------------------------------
+# 4. Workflow guide & quick navigation
+# ---------------------------------------------------------------------------
 st.subheader("How to Use This Dashboard")
 st.markdown(
     "**1. Field & Practices:** Enter the soil texture, bulk density, baseline SOC, site climate/"
