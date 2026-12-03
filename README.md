@@ -4,14 +4,15 @@ Machine Learning Project for DSCI 4350 Fall 2026
 Project Members: Jimmy Phan, Andi Covel, Ethan Mote
 
 Datasets are located on Google Drive
-Google Drive link: https://drive.google.com/drive/folders/1sN3W05dy90oZ1N6LiQ0blDwaW7fMla2I?usp=sharing
 
 Datasets will be stored in this directory after being downloaded and when worked on the file path should look like
 \\data\_sources\[dataset file]....csv
 
 Move ML ready datasets into ./ml_ready_datasets, for more info, read the readme.txt in the folder.
 
-To install required depencies before running the code, please refer below.
+# Visit the Streamlit Deployment at https://groundtruth-project.streamlit.app/
+
+To install required depencies before running the code, please refer below. 
 
 # Project Environment Setup
 # Follow these steps to create an isolated virtual environment and install all required Python dependencies.
@@ -56,7 +57,7 @@ To install required depencies before running the code, please refer below.
 
 4. Select the .venv as the python environment - the code should be ready to execute.
 
-# Run the Dashboard
+# Run the Dashboard (locally)
 # Follow these steps to run the dashboard on the browser
 
 1. Install Dependencies
