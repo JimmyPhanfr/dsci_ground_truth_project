@@ -44,7 +44,9 @@ To install required depencies before running the code, please refer below.
     With the virtual environment active, install the required packages:
 
     $ pip install --upgrade pip (You may need to update pip, if so, run the exact command that pip suggested in the terminal to update)
-    $ pip install -r requirements.txt
+    $ pip install -r requirements-dev.txt
+
+    PLEASE NOTE THAT "requirements.txt" is used for streamlit deployment, while "requirements-dev.txt" is used for development.
 
 3. Register Kernel for Jupyter Notebook (Optional)
 
