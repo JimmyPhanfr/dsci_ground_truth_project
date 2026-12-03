@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+src/ground_truth_soc/__init__.py
+src/ground_truth_soc/cli.py
+src/ground_truth_soc/features.py
+src/ground_truth_soc/model.py
+src/ground_truth_soc.egg-info/PKG-INFO
+src/ground_truth_soc.egg-info/SOURCES.txt
+src/ground_truth_soc.egg-info/dependency_links.txt
+src/ground_truth_soc.egg-info/entry_points.txt
+src/ground_truth_soc.egg-info/requires.txt
+src/ground_truth_soc.egg-info/top_level.txt
+tests/test_package.py

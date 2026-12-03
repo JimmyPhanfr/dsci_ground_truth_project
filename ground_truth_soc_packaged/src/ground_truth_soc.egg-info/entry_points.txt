@@ -1,0 +1,3 @@
+[console_scripts]
+gt-predict = ground_truth_soc.cli:predict_main
+gt-train = ground_truth_soc.cli:train_main

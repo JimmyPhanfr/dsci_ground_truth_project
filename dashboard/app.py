@@ -15,9 +15,12 @@ DEFAULT_FIELD_PAYLOAD = {
     "crop_rotation_length": "None",
     "residue_management": "None",
     "cover_crop_type": "None",
-    "total_crops": 1,
+    "cash_crop_ct": 1,
+    "cover_crop_ct": 0,
+    "perennial_crop_ct": 0,
     "fertilizer_type": "None",
-    "crop_rot_cat": "None",
+    "crop_rot_cat": "Row Crop",
+    "irrigation_type": "None",
 }
 
 DISPLAY_LABELS = {
@@ -48,9 +51,13 @@ DISPLAY_LABELS = {
     "crop_rotation_length": "Crop Rotation Length",
     "residue_management": "Residue Management",
     "cover_crop_type": "Cover Crop Type",
-    "total_crops": "Total Crops",
+    "cash_crop_ct": "Cash Crop Count",
+    "cover_crop_ct": "Cover Crop Count",
+    "perennial_crop_ct": "Perennial Crop Count",
     "fertilizer_type": "Fertilizer Type",
     "crop_rot_cat": "Crop Rotation Category",
+    "comparisontype": "Comparison Focus",
+    "irrigation_type": "Irrigation Type"
 }
 
 st.session_state["display_labels"] = DISPLAY_LABELS
@@ -110,7 +117,9 @@ def render_field_payload_card(payload: dict, show_edit_button: bool = False) -> 
             st.markdown(f"- **{lbl('crop_rotation_length')}:** {payload.get('crop_rotation_length', 'None')} year(s) ")
             st.markdown(f"- **{lbl('crop_rot_cat')}:** {payload.get('crop_rot_cat', 'None')}")
             st.markdown(f"- **{lbl('cover_crop_type')}:** {payload.get('cover_crop_type', 'None')}")
-            st.markdown(f"- **{lbl('total_crops')}:** {payload.get('total_crops', 'None')}")
+            st.markdown(f"- **{lbl('cash_crop_ct')}:** {payload.get('cash_crop_ct', 'None')}")
+            st.markdown(f"- **{lbl('cover_crop_ct')}:** {payload.get('cover_crop_ct', 'None')}")
+            st.markdown(f"- **{lbl('perennial_crop_ct')}:** {payload.get('perennial_crop_ct', 'None')}")
             st.markdown(f"- **{lbl('tillage_intensity')}:** {payload.get('tillage_intensity', 'None')}")
             st.markdown(f"- **{lbl('residue_management')}:** {payload.get('residue_management', 'None')}")
             st.markdown(f"- **{lbl('fertilizer_type')}:** {payload.get('fertilizer_type', 'None')}")

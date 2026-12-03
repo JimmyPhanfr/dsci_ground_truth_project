@@ -1,9 +1,12 @@
 import streamlit as st
 
-st.set_page_config(page_title="SOC Forecaster — Field Details", layout="centered")
+st.set_page_config(page_title="SOC Forecaster — Field Details", layout="wide")
 
 
 LABELS = st.session_state.get("display_labels", {})
+
+# Field Options for select boxes stored in ui_options.py to avoid circular imports
+import ui_options
 
 
 def lbl(key: str) -> str:
@@ -15,18 +18,9 @@ st.caption("Enter your current field and site conditions. You will choose candid
 
 saved = st.session_state.get("field_payload", {})
 
-
 def safe_index(options: list, key: str, default_idx: int = 0) -> int:
     val = saved.get(key)
     return options.index(val) if val in options else default_idx
-
-
-tillage_options = ["None", "Minimum", "Moderate", "Intense"]
-rotation_len_options = ["Perennial or None", "1", "2", "3", "+4"]
-residue_options = ["None", "Partial Removal", "Full Removal"]
-cover_options = ["None", "Legume", "Non-Legume", "Mixed"]
-fertilizer_options = ["None", "Organic", "Synthetic", "Both (Mixed)"]
-crop_rot_cat_options = ["Non-Perennial/Other", "Perennial/Mixed"]
 
 with st.form("field_test_form"):
     st.subheader("Soil & Field Details")
@@ -96,41 +90,60 @@ with st.form("field_test_form"):
     with col_f:
         crop_rotation_length = st.selectbox(
             f"{lbl('crop_rotation_length')} (years)",
-            options=rotation_len_options,
-            index=safe_index(rotation_len_options, "crop_rotation_length"),
+            options=ui_options.ROTATION_LEN_OPTIONS,
+            index=safe_index(ui_options.ROTATION_LEN_OPTIONS, "crop_rotation_length"),
         )
         crop_rot_cat = st.selectbox(
             lbl("crop_rot_cat"),
-            options=crop_rot_cat_options,
-            index=safe_index(crop_rot_cat_options, "crop_rot_cat"),
+            options=ui_options.CROP_ROT_CAT_OPTIONS,
+            index=safe_index(ui_options.CROP_ROT_CAT_OPTIONS, "crop_rot_cat"),
         )
         cover_crop_type = st.selectbox(
             lbl("cover_crop_type"),
-            options=cover_options,
-            index=safe_index(cover_options, "cover_crop_type"),
+            options=ui_options.COVER_OPTIONS,
+            index=safe_index(ui_options.COVER_OPTIONS, "cover_crop_type"),
         )
-        total_crops = st.number_input(
-            f"{lbl('total_crops')} in Rotation",
+        cash_crop_ct = st.number_input(
+            f"{lbl('cash_crop_ct')} in Rotation",
             min_value=1,
             max_value=10,
-            value=int(saved.get("total_crops", 1)),
+            value=int(saved.get("cash_crop_ct", 1)),
+            step=1,
+        )
+        cover_crop_ct = st.number_input(
+            f"{lbl('cover_crop_ct')} in Rotation",
+            min_value=0,
+            max_value=10,
+            value=int(saved.get("cover_crop_ct", 0)),
+            step=1,
+        )
+        perennial_crop_ct = st.number_input(
+            f"{lbl('perennial_crop_ct')} in Rotation",
+            min_value=0,
+            max_value=10,
+            value=int(saved.get("perennial_crop_ct", 0)),
             step=1,
         )
     with col_g:
         tillage_intensity = st.selectbox(
             lbl("tillage_intensity"),
-            options=tillage_options,
-            index=safe_index(tillage_options, "tillage_intensity"),
+            options=ui_options.TILLAGE_OPTIONS,
+            index=safe_index(ui_options.TILLAGE_OPTIONS, "tillage_intensity"),
         )
         residue_management = st.selectbox(
             lbl("residue_management"),
-            options=residue_options,
-            index=safe_index(residue_options, "residue_management"),
+            options=ui_options.RESIDUE_OPTIONS,
+            index=safe_index(ui_options.RESIDUE_OPTIONS, "residue_management"),
         )
         fertilizer_type = st.selectbox(
             lbl("fertilizer_type"),
-            options=fertilizer_options,
-            index=safe_index(fertilizer_options, "fertilizer_type"),
+            options=ui_options.FERTILIZER_OPTIONS,
+            index=safe_index(ui_options.FERTILIZER_OPTIONS, "fertilizer_type"),
+        )
+        irrigation_type = st.selectbox(
+            lbl("irrigation_type"),
+            options=ui_options.IRRIGATION_OPTIONS,
+            index=safe_index(ui_options.IRRIGATION_OPTIONS, "irrigation_type"),
         )
 
     submitted = st.form_submit_button("Save & Choose Practices")
@@ -163,8 +176,11 @@ if submitted:
         "crop_rot_cat": crop_rot_cat,
         "residue_management": residue_management,
         "fertilizer_type": fertilizer_type,
-        "total_crops": total_crops,
+        "cash_crop_ct": cash_crop_ct,
         "cover_crop_type": cover_crop_type,
+        "cover_crop_ct": cover_crop_ct,
+        "perennial_crop_ct": perennial_crop_ct,
+        "irrigation_type": irrigation_type,
     }
     st.session_state["field_submitted"] = True
     st.switch_page("pages/2_select_practices.py")

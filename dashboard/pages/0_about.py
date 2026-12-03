@@ -43,7 +43,7 @@ st.divider()
 col_data, col_model = st.columns(2)
 
 with col_data:
-    st.subheader("Dataset: NAPESHM-Derived Modeling Data")
+    st.subheader("Dataset: NAPESHM-Derived Data")
     st.markdown(
         "- **Source & Scope:** Built from NAPESHM (Soil Health Institute / USDA Ag Data Commons) "
         "across **78 sites** in the U.S. and Mexico (932 raw comparison rows; **771 deduplicated** "
