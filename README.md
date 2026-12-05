@@ -3,14 +3,21 @@
 Machine Learning Project for DSCI 4350 Fall 2026
 Project Members: Jimmy Phan, Andi Covel, Ethan Mote
 
-Datasets are located on Google Drive
+Problem statement: Can machine learning models trained on long term soil treatment data predict 
+the change in soil organic carbon (SOC) on new sites, using only information known beforehand? 
 
-Datasets will be stored in this directory after being downloaded and when worked on the file path should look like
-\\data\_sources\[dataset file]....csv
+The project has developed multiple models, but the final model after evalutaion is a Tuned Random Forest. 
+See
+ground_truth_modeling.ipynb
+for model development and evaluation
 
-Move ML ready datasets into ./ml_ready_datasets, for more info, read the readme.txt in the folder.
+and
+ground_truth_soc_packaged\src\ground_truth_soc\model.py
+for more details on the final model implementation.
 
 # Visit the Streamlit Deployment at https://groundtruth-project.streamlit.app/
+As dashboard was developed for users to test the model on their own fields, and when running, can be visited.
+However, to run the dashboard locally, view the instructions below to download dependencies.
 
 To install required depencies before running the code, please refer below. 
 
@@ -58,7 +65,7 @@ To install required depencies before running the code, please refer below.
 4. Select the .venv as the python environment - the code should be ready to execute.
 
 # Run the Dashboard (locally)
-# Follow these steps to run the dashboard on the browser
+# Follow these steps to run the dashboard locally
 
 1. Install Dependencies
 

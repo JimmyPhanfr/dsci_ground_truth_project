@@ -1,7 +1,0 @@
-Traceback (most recent call last):
-  File "C:\Users\Jimmy\Desktop\dsci_ground_truth_project\train_baseline.py", line 162, in <module>
-    main()
-    ~~~~^^
-  File "C:\Users\Jimmy\Desktop\dsci_ground_truth_project\train_baseline.py", line 52, in main
-    raise FileNotFoundError(f"Dataset not found at {data_path}. Ensure it is in the working directory.")
-FileNotFoundError: Dataset not found at ml_dataset3.csv. Ensure it is in the working directory.

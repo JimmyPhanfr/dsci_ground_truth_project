@@ -21,3 +21,7 @@ streamlit-folium>=0.11.0
 
 # Local model & feature engineering package
 ./ground_truth_soc_packaged
+
+
+# Qgis package for querying the SOC database
+qgis>=3.30.0
