@@ -35,3 +35,6 @@ altair>=5.0.0
 
 # Ground truth specific dependencies
 -e ./ground_truth_soc_packaged
+
+# Qgis package for querying the SOC database
+qgis>=3.30.0
